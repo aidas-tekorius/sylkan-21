@@ -333,7 +333,7 @@ _pi_mem::copy(vk::Buffer &from, vk::Buffer &to,
   assert(Result == vk::Result::eSuccess && "Memory transfer not successful");
   // Only if blocking is requested, wait for finish
   if (isBlocking) {
-    vk::DispatchLoaderDynamic dldid(Context_->PhDevice_->Platform_->Instance_,
+    vk::detail::DispatchLoaderDynamic dldid(Context_->PhDevice_->Platform_->Instance_,
                                     vkGetInstanceProcAddr, *Context_->Device,
                                     vkGetDeviceProcAddr);
     Context_->Device->waitSemaphoresKHR(
@@ -439,7 +439,7 @@ void _pi_timeline_event::setWaitingSemaphores(
 void localCopy(pi_mem memobj, void *targetPtr, size_t size, size_t offset,
                _pi_semaphore::sptr_t semaphore, uint64_t waitValue) {
   // Wait for previous copy Device -> Staging buffer command to finish
-  vk::DispatchLoaderDynamic dldid(
+  vk::detail::DispatchLoaderDynamic dldid(
       memobj->Context_->PhDevice_->Platform_->Instance_, vkGetInstanceProcAddr,
       *memobj->Context_->Device, vkGetDeviceProcAddr);
   memobj->Context_->Device->waitSemaphoresKHR(
@@ -611,11 +611,12 @@ std::shared_ptr<_pi_semaphore> _pi_semaphore::createNew(vk::Device &device) {
 }
 
 void _pi_queue::cleanupFinishedExecutions() {
-  std::remove_if(StoredExecutions.begin(), StoredExecutions.end(),
+  StoredExecutions.erase(
+    std::remove_if(StoredExecutions.begin(), StoredExecutions.end(),
                  [this](auto &execution) {
                    return Context_->Device->getFenceStatus(
                               execution->Fence.get()) != vk::Result::eNotReady;
-                 });
+                 }), StoredExecutions.end());
 }
 
 vk::UniqueCommandBuffer _pi_queue::createCommandBuffer() {
@@ -690,7 +691,6 @@ pi_result VLK(piPlatformsGet)(pi_uint32 num_entries, pi_platform *platforms,
             assert(ret == 1);
           }
 #endif
-
           // initialize the vk::ApplicationInfo structure
           vk::ApplicationInfo applicationInfo("SYCL LLVM", 1, "pi_vulkan.cpp",
                                               1, VK_API_VERSION_1_1);
@@ -1595,7 +1595,7 @@ pi_result VLK(piMemBufferCreate)(pi_context context, pi_mem_flags flags,
 
   if (context->EXTExternalMemoryImportEnabled &&
       flags & PI_MEM_FLAGS_HOST_PTR_USE) {
-    vk::DispatchLoaderDynamic dll(context->PhDevice_->Platform_->Instance_,
+    vk::detail::DispatchLoaderDynamic dll(context->PhDevice_->Platform_->Instance_,
                                   vkGetInstanceProcAddr, *context->Device,
                                   vkGetDeviceProcAddr);
     extMemProperties = context->Device->getMemoryHostPointerPropertiesEXT(

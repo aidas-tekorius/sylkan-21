@@ -29,6 +29,15 @@ set(compile_opts
   -sycl-std=2017
   )
 
+# For newer Windows, use overrides for STL files that don't work.
+if (WIN32)
+set(compile_opts
+  ${compile_opts}
+  -include "${CMAKE_CURRENT_SOURCE_DIR}/../stl-overrides/yvals_core.h"
+  -include "${CMAKE_CURRENT_SOURCE_DIR}/../stl-overrides/tuple"
+  )
+endif()
+
 set(devicelib-obj-file ${obj_binary_dir}/libsycl-crt.${lib-suffix})
 add_custom_command(OUTPUT ${devicelib-obj-file}
                    COMMAND ${clang} -fsycl -c

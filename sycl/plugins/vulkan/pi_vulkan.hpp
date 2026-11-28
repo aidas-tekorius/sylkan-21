@@ -392,7 +392,7 @@ struct _pi_timeline_event : public _pi_event {
   }
 
   uint64_t getSemaphoreValue() {
-    vk::DispatchLoaderDynamic dldid(Context->PhDevice_->Platform_->Instance_,
+    vk::detail::DispatchLoaderDynamic dldid(Context->PhDevice_->Platform_->Instance_,
                                     vkGetInstanceProcAddr, *Context->Device,
                                     vkGetDeviceProcAddr);
     return Context->Device->getSemaphoreCounterValueKHR(
@@ -427,7 +427,7 @@ struct _pi_timeline_event : public _pi_event {
   pi_kernel Kernel = nullptr;
 
   void wait() override {
-    vk::DispatchLoaderDynamic dldid(Context->PhDevice_->Platform_->Instance_,
+    vk::detail::DispatchLoaderDynamic dldid(Context->PhDevice_->Platform_->Instance_,
                                     vkGetInstanceProcAddr, *Context->Device,
                                     vkGetDeviceProcAddr);
     auto Result = Context->Device->waitSemaphoresKHR(

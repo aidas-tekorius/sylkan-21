@@ -32,7 +32,11 @@ static inline void workGroupBarrier() {
 #ifdef __SYCL_DEVICE_ONLY__
   constexpr uint32_t flags =
       static_cast<uint32_t>(
+#ifdef __SYCL_VULKAN__
+          __spv::MemorySemanticsMask::AcquireRelease) |
+#else
           __spv::MemorySemanticsMask::SequentiallyConsistent) |
+#endif
       static_cast<uint32_t>(__spv::MemorySemanticsMask::WorkgroupMemory);
   __spirv_ControlBarrier(__spv::Scope::Workgroup, __spv::Scope::Workgroup,
                          flags);

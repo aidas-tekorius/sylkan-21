@@ -767,7 +767,7 @@ LLVMToSPIRVVulkan::transValueWithoutDecoration(Value *V, SPIRVBasicBlock *BB,
         // After inserting the new Continue Block, adapt possible phi
         // instructions in the header block to the new continue block
         auto Instruction = BB->getInst(0);
-        while (Instruction->getOpCode() == Op::OpPhi) {
+        while (Instruction && Instruction->getOpCode() == Op::OpPhi) {
           auto PhiInstruction = static_cast<SPIRVPhi *>(Instruction);
           replaceBBsInPhi(PhiInstruction, PredecessorBBChangeMap);
           Instruction = BB->getNext(Instruction);

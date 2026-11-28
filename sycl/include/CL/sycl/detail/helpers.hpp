@@ -253,16 +253,29 @@ getSPIRVMemorySemanticsMask(const access::fence_space AccessSpace,
 
   return (AccessSpace == access::fence_space::global_space)
              ? static_cast<uint32_t>(
+#ifdef __SYCL_VULKAN__
+                   __spv::MemorySemanticsMask::AcquireRelease |
+                   __spv::MemorySemanticsMask::WorkgroupMemory)
+#else
                    __spv::MemorySemanticsMask::SequentiallyConsistent |
                    __spv::MemorySemanticsMask::CrossWorkgroupMemory)
+#endif
              : (AccessSpace == access::fence_space::local_space)
                    ? static_cast<uint32_t>(
+#ifdef __SYCL_VULKAN__
+                         __spv::MemorySemanticsMask::AcquireRelease |
+#else
                          __spv::MemorySemanticsMask::SequentiallyConsistent |
+#endif
                          LocalScopeMask)
                    : /* default: (AccessSpace ==
                         access::fence_space::global_and_local) */
                    static_cast<uint32_t>(
+#ifdef __SYCL_VULKAN__
+                       __spv::MemorySemanticsMask::AcquireRelease |
+#else
                        __spv::MemorySemanticsMask::SequentiallyConsistent |
+#endif
                        __spv::MemorySemanticsMask::CrossWorkgroupMemory |
                        LocalScopeMask);
 }

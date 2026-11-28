@@ -1,6 +1,8 @@
 # Sylkan - A SYCL Platform targeting Vulkan compute
 
-This project is a research prototype implementation of Sylkan, which allows developers to leverage the high level abstrations of SYCL while targeting a wealth of Vulkan compute devices. 
+This fork of [Sylkan](https://github.com/tadeaustria/llvm) resolves some compatibility problems running it on newer systems. Aimed to successfully compile [SYCLBenchmarks](https://github.com/tadeaustria/SYCLBenchmarks). To properly compile, you can use CMake 3.5 to CMake 3.31 inclusive, CMake 4.0+ does not seem to work properly due to how some build scripts are emitted. This is potentially resolvable in a 4.0+ compatible way, but it might be easier to just get [an older CMake release from the mirror repo](https://github.com/Kitware/CMake/releases/tag/v3.31.7).
+
+This project is a research prototype implementation of Sylkan, which allows developers to leverage the high level abstrations of SYCL while targeting a wealth of Vulkan compute devices.
 
 > :warning: This is an early research prototype. While simple SYCL programs should run without changes, various sophisticated features are not implemented. Sylkan should not be used for production purposes.
 
